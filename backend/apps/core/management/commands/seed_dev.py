@@ -42,7 +42,10 @@ class Command(BaseCommand):
 
         from apps.dataroom.storage import ensure_bucket
 
-        ensure_bucket()
+        try:
+            ensure_bucket()
+        except Exception as e:  # noqa: BLE001  (a hosted demo may get its bucket keys later)
+            self.stderr.write(f"Storage isn't reachable yet ({e}); creating the demo data anyway.")
         owner = person(email, "Ali Raja")
         sara = person("sara@due.localhost", "Sara Khan")
         client = person("daniel@buyer.localhost", "Daniel Okafor")
