@@ -18,16 +18,18 @@ from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 from django.utils import timezone
 
+from apps.core import demo
+
 PROJECT = "Project Harbour"
 TARGET = "Coastal Freight Holdings Pty Ltd"
 
 # email, name, organization role, job title
 PEOPLE = {
-    "james": ("james.whitfield@metislegal.example", "James Whitfield", "ADMIN", "Partner, Metis Legal"),
-    "priya": ("priya.nair@metislegal.example", "Priya Nair", "MEMBER", "Senior Associate, Metis Legal"),
-    "michael": ("michael.torres@coastalfreight.example", "Michael Torres", "MEMBER", "CFO, Coastal Freight"),
-    "emma": ("emma.clarke@northbridgecapital.example", "Emma Clarke", "CLIENT", "Director, Northbridge Capital"),
-    "liam": ("liam.chen@harbourpoint.example", "Liam Chen", "CLIENT", "Investment Manager, Harbour Point Partners"),
+    "james": (demo.email("james"), demo.name("james"), "ADMIN", "Partner, Metis Legal"),
+    "priya": (demo.email("priya"), demo.name("priya"), "MEMBER", "Senior Associate, Metis Legal"),
+    "michael": (demo.email("michael"), demo.name("michael"), "MEMBER", "CFO, Coastal Freight"),
+    "emma": (demo.email("emma"), demo.name("emma"), "CLIENT", "Director, Northbridge Capital"),
+    "liam": (demo.email("liam"), demo.name("liam"), "CLIENT", "Investment Manager, Harbour Point Partners"),
 }
 
 NORTHBRIDGE, HARBOUR_POINT = "Bidder · Northbridge Capital", "Bidder · Harbour Point Partners"
@@ -286,7 +288,7 @@ class Command(BaseCommand):
         from apps.accounts.models import User
         from apps.orgs.models import Organization
 
-        owner = User.objects.filter(email=env("DEV_SEED_EMAIL", default="demo@due.localhost")).first()
+        owner = User.objects.filter(email=env("DEV_SEED_EMAIL", default=demo.email("ali"))).first()
         org = Organization.objects.filter(owner=owner).first() if owner else None
         if not org:
             raise CommandError("Run seed_dev first.")
@@ -323,7 +325,7 @@ class Command(BaseCommand):
             return now - timedelta(days=days, hours=hours)
 
         # People -------------------------------------------------------------------
-        u = {"ali": owner, "sara": User.objects.get(email="sara@due.localhost"), "daniel": User.objects.get(email="daniel@buyer.localhost")}
+        u = {"ali": owner, "sara": User.objects.get(email=demo.email("sara")), "daniel": User.objects.get(email=demo.email("daniel"))}
         for k, (email, name, role, title) in PEOPLE.items():
             user, created = User.objects.get_or_create(email=email, defaults={"name": name, "email_verified_at": now})
             if created:
@@ -520,7 +522,7 @@ class Command(BaseCommand):
             qs.owners.set([owner])
         for name, email, cat_, risk in [("Logistix Cloud Pte Ltd", "compliance@logistixcloud.example", "IT services", "MEDIUM"),
                                         ("TruckLease Australia Pty Ltd", "contracts@trucklease.example", "Fleet leasing", "LOW"),
-                                        ("Pacific Pallets Co", "admin@pacificpallets.example", "Packaging", "HIGH")]:
+                                        ("Pacific Pallets Co", demo.email("grace"), "Packaging", "HIGH")]:
             Vendor.objects.get_or_create(organization=org, name=name, defaults={"email": email, "category": cat_, "risk_level": risk, "contact_person": "Compliance team", "created_by": owner})
 
     def _answer(self, review, project, room, user, item):

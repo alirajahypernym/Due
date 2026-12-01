@@ -9,6 +9,7 @@ from django.core.management.base import BaseCommand, CommandError
 from django.utils import timezone
 
 from apps.accounts.models import NotificationSettings, User
+from apps.core import demo
 from apps.orgs.models import Membership, Organization, Role
 from apps.orgs.services import create_organization
 from apps.projects.models import Team, TeamMember
@@ -25,7 +26,7 @@ class Command(BaseCommand):
         # A hosted demo (the free Render set-up) opts in with SEED_DEMO=true.
         if not settings.DEBUG and not env.bool("SEED_DEMO", default=False):
             raise CommandError("seed_dev only runs with DJANGO_DEBUG=true or SEED_DEMO=true.")
-        email = env("DEV_SEED_EMAIL", default="demo@due.localhost")
+        email = env("DEV_SEED_EMAIL", default=demo.email("ali"))
         password = env("DEV_SEED_PASSWORD", default=None)
         if not password:
             raise CommandError("Set DEV_SEED_PASSWORD in backend/.env first.")
@@ -46,9 +47,9 @@ class Command(BaseCommand):
             ensure_bucket()
         except Exception as e:  # noqa: BLE001  (a hosted demo may get its bucket keys later)
             self.stderr.write(f"Storage isn't reachable yet ({e}); creating the demo data anyway.")
-        owner = person(email, "Ali Raja")
-        sara = person("sara@due.localhost", "Sara Khan")
-        client = person("daniel@buyer.localhost", "Daniel Okafor")
+        owner = person(email, demo.name("ali"))
+        sara = person(demo.email("sara"), demo.name("sara"))
+        client = person(demo.email("daniel"), demo.name("daniel"))
 
         org = Organization.objects.filter(owner=owner).first() or create_organization(user=owner, name="Metis Legal")
         Membership.objects.get_or_create(organization=org, user=sara, defaults={"role": Role.MEMBER})

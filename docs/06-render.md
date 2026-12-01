@@ -19,20 +19,19 @@ How the free version differs from the real one:
 - **Background jobs.** Emails, zip downloads and Word/PowerPoint previews run during the request, because the free plan has no separate worker.
 - **Demo data.** Two things are created on first start. The first is a basic demo organization. The second is **Project Harbour**, a realistic sell-side deal: the sale of Coastal Freight Holdings Pty Ltd, with two competing bidders. It has 21 PDF, Word and Excel documents shared per bidder, requests and answers, document reviews, a risk register, tasks, parties to the deal, an activity history, a vendor questionnaire and vendors. Every demo account uses the same password, shown as `DEV_SEED_PASSWORD` under Render → due → **Environment**:
 
-  | Sign in as | Role | What they see |
-  |---|---|---|
-  | `demo@due.localhost` (Ali Raja) | Owner, Metis Legal (seller's lawyers) | Everything |
-  | `james.whitfield@metislegal.example` | Partner (admin) | Everything; approves answers |
-  | `priya.nair@metislegal.example` | Senior associate | Reviews, answers requests |
-  | `michael.torres@coastalfreight.example` | Seller's CFO | Uploads and answers requests |
-  | `emma.clarke@northbridgecapital.example` | Bidder: Northbridge Capital | Folders 01-06; Northbridge's requests only |
-  | `daniel@buyer.localhost` | Bidder: Northbridge Capital | Same as Emma |
-  | `liam.chen@harbourpoint.example` | Bidder: Harbour Point Partners | Folders 01-03, 05, 06 (folder 03 view-only); Harbour Point's requests only |
-- **Free plan limits:**
-  - The service sleeps after 15 minutes without visitors, and the next visit takes about a minute to wake it.
-  - Render deletes free databases after 30 days unless upgraded.
-  - There is 512 MB of memory, so large Word or PowerPoint previews may fail.
-  - Google sign-in and Stripe are off. Because nothing can be bought, trials can use paid features such as report downloads (`ENFORCE_PAID_FEATURES=false`).
+  | Sign in as | Name | Role | What they see |
+  |---|---|---|---|
+  | `seller@duedemo.example` | Ali | Seller: owner (Metis Legal, the seller's lawyers) | Everything |
+  | `seller.partner@duedemo.example` | James | Seller: partner (admin) | Everything; approves answers |
+  | `seller.team@duedemo.example` | Priya | Seller: team | Reviews, answers requests |
+  | `seller.associate@duedemo.example` | Sara | Seller: associate | Reviews, tasks |
+  | `seller.cfo@duedemo.example` | Michael | Seller: the client's CFO | Uploads, answers requests |
+  | `buyer1@duedemo.example` | Emma | Bidder 1 (Northbridge Capital) | Folders 01-06; Bidder 1's requests only |
+  | `buyer1.team@duedemo.example` | Daniel | Bidder 1's teammate | Same as Emma |
+  | `buyer2@duedemo.example` | Liam | Bidder 2 (Harbour Point Partners) | Folders 01-03, 05, 06 (03 view-only); Bidder 2's requests only |
+  | `vendor@duedemo.example` | Grace | Vendor (Pacific Pallets Co) | Its supplier questionnaire only |
+
+  All of them use one password: `DEV_SEED_PASSWORD`. To change it, edit that value in Render → due → **Environment**; every demo account picks it up on the next start. The `.example` emails can never be real inboxes, so nothing reaches anyone once real email is switched on.
 
 ### 1. A Backblaze B2 bucket (free, no card)
 

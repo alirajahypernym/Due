@@ -123,10 +123,10 @@ def main():
 
     # ---------------- Accounts and sign-in ----------------
     A = "Sign-in"
-    check(A, "Seller owner signs in", owner.sign_in("demo@due.localhost", DEMO_PW).ok)
-    check(A, "Seller teammate signs in", sara.sign_in("sara@due.localhost", DEMO_PW).ok)
-    check(A, "Buyer A signs in", daniel.sign_in("daniel@buyer.localhost", DEMO_PW).ok)
-    bad = User("x"); r = bad.sign_in("demo@due.localhost", "wrong password here")
+    check(A, "Seller owner signs in", owner.sign_in("seller@duedemo.example", DEMO_PW).ok)
+    check(A, "Seller teammate signs in", sara.sign_in("seller.associate@duedemo.example", DEMO_PW).ok)
+    check(A, "Buyer A signs in", daniel.sign_in("buyer1.team@duedemo.example", DEMO_PW).ok)
+    bad = User("x"); r = bad.sign_in("seller@duedemo.example", "wrong password here")
     check(A, "Wrong password is refused", r.status_code in (400, 401, 403), r.status_code)
     check(A, "Signed-out visitor can't read data", User("anon").get("/projects").status_code in (401, 403))
     me = owner.get("/auth/me").json()
@@ -148,8 +148,8 @@ def main():
     check(A, "Newcomer creates their own organization", r.status_code in (200, 201), f"{r.status_code} {r.text[:150]}")
 
     # Password reset end to end
-    r = sara.post("/auth/password/forgot", {"email": "sara@due.localhost"})
-    link = last_link("sara@due.localhost", "/reset-password")
+    r = sara.post("/auth/password/forgot", {"email": "seller.associate@duedemo.example"})
+    link = last_link("seller.associate@duedemo.example", "/reset-password")
     check(A, "Password-reset email arrives with a link", r.ok and bool(link))
     if link:
         r = User("reset").post("/auth/password/reset", {"token": link.split("token=")[1], "password": "Sara-new-pass-2026!"})
@@ -157,13 +157,13 @@ def main():
         r2 = User("reuse").post("/auth/password/reset", {"token": link.split("token=")[1], "password": "Another-pass-2026!"})
         check(A, "Reset link can't be used twice", not r2.ok, r2.status_code)
         sara = User("Seller teammate (Sara)")
-        check(A, "Teammate signs in with the new password", sara.sign_in("sara@due.localhost", "Sara-new-pass-2026!").ok)
+        check(A, "Teammate signs in with the new password", sara.sign_in("seller.associate@duedemo.example", "Sara-new-pass-2026!").ok)
 
     # ---------------- Organization ----------------
     O = "Organization"
     members = items_of(owner.get("/orgs/members"))
     roles = {m.get("email") or m.get("user", {}).get("email"): m.get("role") for m in members}
-    check(O, "Members list shows owner, teammate and buyer with roles", roles.get("daniel@buyer.localhost") == "CLIENT" and "sara@due.localhost" in roles, str(roles))
+    check(O, "Members list shows owner, teammate and buyer with roles", roles.get("buyer1.team@duedemo.example") == "CLIENT" and "seller.associate@duedemo.example" in roles, str(roles))
     b_email = f"bidder.b.{RUN}@buyer2.localhost"
     r = owner.post("/orgs/invitations", {"email": b_email, "role": "CLIENT", "name": "Bea Bidder"})
     check(O, "Owner invites a second buyer", r.status_code in (200, 201), f"{r.status_code} {r.text[:150]}")
@@ -348,11 +348,11 @@ def main():
     check(R, "Buyer can't delete requests", r.status_code in (403, 404), r.status_code)
     r = owner.get(f"{K}/rfis/export")
     check(R, "Seller exports requests to Excel", r.ok and r.content[:2] == b"PK", r.status_code)
-    sid = next((m.get("id") or m.get("user_id") or m.get("user", {}).get("id") for m in members if (m.get("email") or m.get("user", {}).get("email")) == "sara@due.localhost"), None)
+    sid = next((m.get("id") or m.get("user_id") or m.get("user", {}).get("id") for m in members if (m.get("email") or m.get("user", {}).get("email")) == "seller.associate@duedemo.example"), None)
     r = owner.post(f"{K}/rfis", {"question": f"Seller: confirm lease terms {RUN}", "assignee_ids": [sid]})
     check(R, "Manager raises a request and assigns the teammate", r.status_code in (200, 201), f"{r.status_code} {r.text[:150]}")
     check(R, "Assigned teammate is notified", "is assigned to you" in sara.get("/notifications").text)
-    check(R, "...and gets an assignment email", bool(last_link("sara@due.localhost", f"/projects/{key}")))
+    check(R, "...and gets an assignment email", bool(last_link("seller.associate@duedemo.example", f"/projects/{key}")))
     notes = daniel.get("/notifications")
     check(R, "Buyer is notified that their request was answered", "answer" in notes.text.lower(), [x.get("title") for x in items_of(notes)][:4])
 
@@ -385,7 +385,7 @@ def main():
 
     # ---------------- Tasks ----------------
     T = "Tasks"
-    sara_id = next((m.get("id") or m.get("user_id") or m.get("user", {}).get("id") for m in members if (m.get("email") or m.get("user", {}).get("email")) == "sara@due.localhost"), None)
+    sara_id = next((m.get("id") or m.get("user_id") or m.get("user", {}).get("id") for m in members if (m.get("email") or m.get("user", {}).get("email")) == "seller.associate@duedemo.example"), None)
     r = owner.post(f"{K}/tasks", {"title": f"Review the constitution {RUN}", "assignee_ids": [sara_id]})
     check(T, "Manager creates a task for the teammate", r.status_code in (200, 201), f"{r.status_code} {r.text[:150]}")
     tk = r.json() if r.ok else {}
@@ -461,7 +461,7 @@ def main():
     r = bidder.get("/orgs/members")
     check(C, "Buyer B doesn't see Buyer A in the members list", "daniel" not in r.text.lower(), r.status_code)
     r = sara.get("/orgs/members")
-    check(C, "Seller teammate still sees every member", all(x in r.text for x in ("daniel@buyer.localhost", b_email, v_email)), r.status_code)
+    check(C, "Seller teammate still sees every member", all(x in r.text for x in ("buyer1.team@duedemo.example", b_email, v_email)), r.status_code)
 
     # ---------------- Two-step sign-in (authenticator app) ----------------
     M = "Two-step sign-in"
@@ -508,7 +508,7 @@ def main():
 
     # ---------------- Edge cases ----------------
     E = "Edge cases"
-    owner = User("Seller owner (Ali)"); owner.sign_in("demo@due.localhost", DEMO_PW)
+    owner = User("Seller owner (Ali)"); owner.sign_in("seller@duedemo.example", DEMO_PW)
     weird = "Ünïcødé 名前 📁 <img src=x onerror=alert(1)> " + "x" * 150
     r = owner.post(f"{K}/dataroom/folders", {"name": weird})
     check(E, "Folder with emoji, non-Latin text, an HTML-injection attempt and 200 chars is stored as plain text", r.ok and r.json().get("name") == " ".join(weird.split()), f"{r.status_code} {r.text[:120]}")
@@ -548,7 +548,7 @@ def main():
     a = bidder.get(f"{K}/dataroom/items/{f02}").status_code
     p_ = any(x["slug"] == key for x in items_of(bidder.get("/projects")))
     check(E, "Buyer B loses the project and its files immediately", a == 404 and not p_, (a, p_))
-    dan_id = next((m.get("id") or m.get("user_id") or m.get("user", {}).get("id") for m in items_of(owner.get("/orgs/members")) if (m.get("email") or m.get("user", {}).get("email")) == "daniel@buyer.localhost"), None)
+    dan_id = next((m.get("id") or m.get("user_id") or m.get("user", {}).get("id") for m in items_of(owner.get("/orgs/members")) if (m.get("email") or m.get("user", {}).get("email")) == "buyer1.team@duedemo.example"), None)
 
     # Archived project is read-only
     r = owner.post(f"{K}/archive")
@@ -563,10 +563,10 @@ def main():
 
     # Brute force
     att = User("attacker"); att.ip = "198.51.100.77"; att.get("/auth/csrf")
-    codes = [att.post("/auth/sign-in", {"email": "demo@due.localhost", "password": f"guess-{i}-wrong"}).status_code for i in range(12)]
+    codes = [att.post("/auth/sign-in", {"email": "seller@duedemo.example", "password": f"guess-{i}-wrong"}).status_code for i in range(12)]
     check(E, "Repeated wrong passwords are slowed down (429)", 429 in codes, codes)
     ok_other = User("legit"); ok_other.ip = "198.51.100.78"
-    check(E, "...without locking out the real owner from elsewhere", ok_other.sign_in("demo@due.localhost", DEMO_PW).ok)
+    check(E, "...without locking out the real owner from elsewhere", ok_other.sign_in("seller@duedemo.example", DEMO_PW).ok)
 
     # ---------------- Summary ----------------
     passed = sum(1 for x in RESULTS if x[2])

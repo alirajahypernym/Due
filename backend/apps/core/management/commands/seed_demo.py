@@ -9,6 +9,7 @@ from django.conf import settings
 from django.core.management.base import BaseCommand, CommandError
 from django.utils import timezone
 
+from apps.core import demo
 from apps.accounts.models import User
 from apps.dataroom import storage
 from apps.dataroom.models import Activity, Assignment, DocumentType, Item
@@ -57,12 +58,12 @@ class Command(BaseCommand):
         if not settings.DEBUG:
             raise CommandError("seed_demo only runs with DJANGO_DEBUG=true.")
         rnd = random.Random(26)
-        owner = User.objects.filter(email="demo@due.localhost").first()
+        owner = User.objects.filter(email=demo.email("ali")).first()
         if not owner:
             raise CommandError("Run seed_dev first.")
         org = Organization.objects.filter(owner=owner).first()
-        sara = User.objects.get(email="sara@due.localhost")
-        client = User.objects.get(email="daniel@buyer.localhost")
+        sara = User.objects.get(email=demo.email("sara"))
+        client = User.objects.get(email=demo.email("daniel"))
         storage.ensure_bucket()
 
         specs = [
