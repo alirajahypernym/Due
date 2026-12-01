@@ -337,7 +337,7 @@ class Command(BaseCommand):
         with transaction.atomic():
             project = create_project(organization=org, creator=owner, name=PROJECT, kind="MA",
                                      description=f"Sell-side due diligence for the sale of {TARGET}, a Sydney-based freight and logistics group. "
-                                                 "Two bidders are in the second round: Northbridge Capital and Harbour Point Partners.",
+                                                 "Second-round bidders have access to the data room and raise requests through Due.",
                                      target_date=date.today() + timedelta(days=21))
             project.review_date = date.today() + timedelta(days=14)
             project.industry, project.sector = "Transport and logistics", "Road freight and warehousing"
