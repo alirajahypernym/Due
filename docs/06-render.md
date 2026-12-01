@@ -22,7 +22,7 @@ How the free version differs from the real one:
   - The service sleeps after 15 minutes without visitors, and the next visit takes about a minute to wake it.
   - Render deletes free databases after 30 days unless upgraded.
   - There is 512 MB of memory, so large Word or PowerPoint previews may fail.
-  - Google sign-in and Stripe are off.
+  - Google sign-in and Stripe are off. Because nothing can be bought, trials can use paid features such as report downloads (`ENFORCE_PAID_FEATURES=false`).
 
 ### 1. A Backblaze B2 bucket (free, no card)
 
