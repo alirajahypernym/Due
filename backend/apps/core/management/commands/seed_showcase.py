@@ -290,7 +290,7 @@ class Command(BaseCommand):
         org = Organization.objects.filter(owner=owner).first() if owner else None
         if not org:
             raise CommandError("Run seed_dev first.")
-        if org.projects.filter(name=PROJECT).exists():
+        if org.projects.filter(name=PROJECT, deleted_at__isnull=True).exists():
             self.stdout.write("Project Harbour already exists.")
             return
         # All or nothing: a half-built deal would never be finished (the check above skips it).
@@ -523,13 +523,19 @@ class Command(BaseCommand):
             Vendor.objects.get_or_create(organization=org, name=name, defaults={"email": email, "category": cat_, "risk_level": risk, "contact_person": "Compliance team", "created_by": owner})
 
     def _answer(self, review, project, room, user, item):
-        """Answer the first few yes/no and choice questions of a document's checklist."""
+        """Answer the first few yes/no and choice questions of a document's checklist.
+
+        Questions that Due's risk rules watch are left alone: made-up answers there would
+        suggest made-up risks ("missing pages" on every document)."""
         sections, questions = review.checklist(project, item)
+        watched = {c.get("question_id") for k in review.key_issues_for(project.organization_id, item) for c in k.conditions}
         done = 0
         for sec in sections:
+            if sec.get("kind") == "key_issues":
+                continue
             for inp in sec.get("inputs", []):
                 q = questions.get(inp.get("question_id"))
-                if not q or done >= 8:
+                if not q or done >= 8 or q["id"] in watched:
                     continue
                 if q["type"] == "BOOL":
                     value = done % 3 != 2
