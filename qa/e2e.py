@@ -463,6 +463,49 @@ def main():
     r = sara.get("/orgs/members")
     check(C, "Seller teammate still sees every member", all(x in r.text for x in ("daniel@buyer.localhost", b_email, v_email)), r.status_code)
 
+    # ---------------- Two-step sign-in (authenticator app) ----------------
+    M = "Two-step sign-in"
+    import pyotp
+    mu = User("2FA user"); mu.ip = "198.51.100.40"
+    check(M, "Newcomer signs in (password only)", mu.sign_in(s_email, "Stranger-pass-2026!").ok)
+    r = mu.post("/auth/me/totp")
+    secret = r.json().get("secret") if r.ok else None
+    check(M, "Authenticator setup returns a secret and QR code", bool(secret) and "qr" in r.json(), r.status_code)
+    totp = pyotp.TOTP(secret or "JBSWY3DPEHPK3PXP")
+    r = mu.post("/auth/me/totp/confirm", {"code": "000000"})
+    check(M, "A wrong setup code is refused", r.status_code == 403, r.status_code)
+    r = mu.post("/auth/me/totp/confirm", {"code": totp.now()})
+    codes = r.json().get("recovery_codes", []) if r.ok else []
+    check(M, "The right code turns two-step sign-in on and gives 10 recovery codes", r.ok and len(codes) == 10, f"{r.status_code} {len(codes)}")
+    mu.post("/auth/sign-out")
+    m2 = User("2FA user, new browser"); m2.ip = "198.51.100.41"
+    r = m2.sign_in(s_email, "Stranger-pass-2026!")
+    check(M, "Password alone now asks for the code", r.ok and r.json().get("mfa_required") is True, f"{r.status_code} {r.text[:120]}")
+    check(M, "...and gives no access yet", m2.get("/projects").status_code in (401, 403))
+    r = m2.post("/auth/sign-in/mfa", {"code": "123456" if totp.now() != "123456" else "654321"})
+    check(M, "A wrong code is refused", r.status_code in (400, 403), r.status_code)
+    r = m2.post("/auth/sign-in/mfa", {"code": totp.at(time.time() + 30)})
+    check(M, "The right code completes sign-in", r.ok and m2.get("/projects").ok, f"{r.status_code} {r.text[:120]}")
+    m3 = User("2FA user, lost phone"); m3.ip = "198.51.100.42"
+    m3.sign_in(s_email, "Stranger-pass-2026!")
+    r = m3.post("/auth/sign-in/mfa", {"recovery_code": codes[0] if codes else "x"})
+    check(M, "A recovery code works when the phone is lost", r.ok, f"{r.status_code} {r.text[:120]}")
+    m4 = User("2FA user, replay"); m4.ip = "198.51.100.43"
+    m4.sign_in(s_email, "Stranger-pass-2026!")
+    r = m4.post("/auth/sign-in/mfa", {"recovery_code": codes[0] if codes else "x"})
+    check(M, "The same recovery code can't be used twice", r.status_code in (400, 403), r.status_code)
+    # Turning it off is "sudo mode": fine within 10 minutes of signing in, otherwise the
+    # password is asked again (an aged session is covered by tests/test_security.py).
+    r = m2.post("/auth/reauth", {"password": "not the password"})
+    check(M, "Re-confirming with the wrong password is refused", r.status_code == 403, r.status_code)
+    r = m2.post("/auth/reauth", {"password": "Stranger-pass-2026!"})
+    check(M, "Re-confirming with the right password works", r.ok, r.status_code)
+    r = m2.delete("/auth/me/totp")
+    check(M, "Two-step sign-in turns off from a freshly confirmed session", r.status_code == 204, r.status_code)
+    m5 = User("2FA user, after"); m5.ip = "198.51.100.44"
+    r = m5.sign_in(s_email, "Stranger-pass-2026!")
+    check(M, "Password-only sign-in works again", r.ok and not r.json().get("mfa_required"), r.text[:120])
+
     # ---------------- Edge cases ----------------
     E = "Edge cases"
     owner = User("Seller owner (Ali)"); owner.sign_in("demo@due.localhost", DEMO_PW)

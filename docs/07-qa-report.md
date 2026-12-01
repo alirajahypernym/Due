@@ -17,7 +17,7 @@ sh qa/run-local.sh
 
 ## Result
 
-**163 of 163 end-to-end checks pass.** The 148 backend tests also pass.
+**177 of 177 end-to-end checks pass.** The 148 backend tests also pass.
 
 | Area | Checks | What is covered |
 |---|---|---|
@@ -30,6 +30,7 @@ sh qa/run-local.sh
 | Tasks | 5 | Assigning, "My tasks", comments, notification; buyers can't see tasks |
 | Vendor questionnaire | 15 | The owner writes a questionnaire and sends it to a vendor; the vendor is invited by email, signs up, accepts, answers and submits; the owner sees the submission; the vendor sees nothing else |
 | Confidentiality | 14 | Buyer A learns nothing about Buyer B or the vendor from any list: members, teams, people, project cards, dashboard, notifications, requests, tasks, metrics |
+| Two-step sign-in | 14 | Authenticator setup (secret and QR code); a wrong setup code is refused; password alone then asks for the code and gives no access; wrong and right codes; a recovery code when the phone is lost, single use only; re-confirming with the password before turning it off |
 | Edge cases | 21 | Emoji, non-Latin text and HTML in names; a 200-character name; blank names; slashes; 5,000-character requests; a 25 MB upload; a negative size; duplicate invitations; a second accept; broken links; unknown ids; malformed JSON; access removed takes effect at once; archived projects are read-only; 12 wrong passwords are slowed down (429) without locking out the real user from another address |
 | Security | 4 | Security settings; a buyer can't change roles; requests from another website are refused (CSRF); sign-out ends the session |
 
@@ -50,4 +51,4 @@ Each of the fixes for 1–3 has a test that was seen to fail before the fix and 
 - **The M&A project's starter "Buy-side" team is set to "View everything".** That suits a deal with one buyer. With several bidders, the seller sets each bidder team to "Only what's shared with them", one of the original app's own presets. The suite tests both settings.
 - **A new request notifies only the people assigned to it**, not every manager. The original app (`CreateRFI`) works the same way.
 - **Clients can browse the Library**, Due's built-in questions plus the organization's own. They can't change anything. The original app allowed this too. Restricting it is a product decision for the customer.
-- **Not covered:** Google sign-in and Stripe checkout (no keys yet), passkeys and authenticator codes (these need a real device; the backend tests cover the code logic), and load beyond the earlier measurements in `03-rebuild-roadmap.md`.
+- **Not covered:** Google sign-in and Stripe checkout (no keys yet), passkeys (these need a real device or security key; the backend tests cover the code logic). Authenticator codes are covered by the suite, and load beyond the earlier measurements in `03-rebuild-roadmap.md`.
