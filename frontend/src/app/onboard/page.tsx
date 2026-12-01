@@ -1,6 +1,6 @@
 "use client";
 
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { CheckIcon, PlusIcon, XIcon } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
@@ -16,6 +16,7 @@ import { PROJECT_KINDS } from "@/components/projects/kinds";
 import { Button } from "@/components/ui/button";
 import { ApiError, api } from "@/lib/api";
 import { useMe } from "@/lib/queries";
+import type { Invitation } from "@/lib/types";
 import { formErrors } from "@/lib/use-form-error";
 import { cn } from "@/lib/utils";
 import { RouteTitle } from "@/components/route-title";
@@ -58,10 +59,23 @@ function Onboard() {
   const [useCases, setUseCases] = useState<string[]>([]);
   const [invites, setInvites] = useState<Invite[]>([{ email: "", role: "MEMBER" }]);
 
+  // Someone invited into an organization (a vendor sent a questionnaire, a bidder, a
+  // new colleague) belongs on that invitation, not on setting up an organization of
+  // their own. Every sign-in path without an organization lands here, so check here.
+  const firstTime = !!me && !me.organizations.length && !params.get("new");
+  const { data: received } = useQuery({
+    queryKey: ["invitations", "received"],
+    queryFn: () => api.get<Invitation[]>("/orgs/invitations/received"),
+    enabled: firstTime,
+    gcTime: 0, // always fresh: after declining, the declined invitation must not send them back
+  });
+  const waiting = received?.find((i) => i.is_open);
+
   useEffect(() => {
     if (error instanceof ApiError && error.status === 401) router.replace("/login?returnUrl=/onboard");
     else if (me && me.organizations.length && !params.get("new")) router.replace("/");
-  }, [me, error, router, params]);
+    else if (waiting) router.replace(`/invitations/${waiting.id}`);
+  }, [me, error, router, params, waiting]);
 
   const create = useMutation({
     mutationFn: () =>
