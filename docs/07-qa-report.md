@@ -34,6 +34,21 @@ sh qa/run-local.sh
 | Edge cases | 21 | Emoji, non-Latin text and HTML in names; a 200-character name; blank names; slashes; 5,000-character requests; a 25 MB upload; a negative size; duplicate invitations; a second accept; broken links; unknown ids; malformed JSON; access removed takes effect at once; archived projects are read-only; 12 wrong passwords are slowed down (429) without locking out the real user from another address |
 | Security | 4 | Security settings; a buyer can't change roles; requests from another website are refused (CSRF); sign-out ends the session |
 
+## Live testing on Render (2 December 2026)
+
+Each side was also tested on <https://due-wdaw.onrender.com>, signed in as each person, with the Project Harbour demo deal:
+
+| Side | Account | Checks | Result |
+|---|---|---|---|
+| Seller owner | Ali Raja (`demo@due.localhost`) | Upload, view and download through Backblaze; Word preview; zip; report as PDF and Word; every page; emails in the log; sends a supplier questionnaire; sees the submission | Pass |
+| Seller's team | Priya Nair | Sees both bidders' requests; answers one with a private internal note; activity log shows both bidders; finishes a review; adds and removes a risk; moves a task; report; upload, delete and restore | Pass |
+| Bidder | Emma Clarke (Northbridge) | Only her folders; view-only folder can't be downloaded; watermark with her email; only Northbridge's requests; private notes hidden; blocked from seller areas; can't upload, delete, change access or settings; raises a request | Pass |
+| Bidder's teammate | Daniel Okafor (Northbridge) | Sees Emma's request and the seller's answer; private note hidden; Harbour Point invisible | Pass after fix 6 |
+| Competing bidder | Liam Chen (Harbour Point) | Only his folders; contracts view-only; none of Northbridge's requests, even by direct link; no mention of Northbridge anywhere | Pass |
+| Vendor | Grace Mitchell (Pacific Pallets Co) | Invitation, sign-up, email confirmation, accept; sees only her project; answers 6 questions; submits; can't see bidders, vendors or knowledge; seller is emailed and notified | Pass after fix 7 |
+
+Live testing also turned up the demo description naming both bidders, which every project member can see. That was demo text only; it is fixed in the seed and on the live site.
+
 ## Problems found and fixed
 
 | # | Problem | Severity | Fix |
@@ -53,4 +68,4 @@ Each of the fixes for 1–3 has a test that was seen to fail before the fix and 
 - **The M&A project's starter "Buy-side" team is set to "View everything".** That suits a deal with one buyer. With several bidders, the seller sets each bidder team to "Only what's shared with them", one of the original app's own presets. The suite tests both settings.
 - **A new request notifies only the people assigned to it**, not every manager. The original app (`CreateRFI`) works the same way.
 - **Clients can browse the Library**, Due's built-in questions plus the organization's own. They can't change anything. The original app allowed this too. Restricting it is a product decision for the customer.
-- **Not covered:** Google sign-in and Stripe checkout (no keys yet), passkeys (these need a real device or security key; the backend tests cover the code logic). Authenticator codes are covered by the suite, and load beyond the earlier measurements in `03-rebuild-roadmap.md`.
+- **Not covered:** Google sign-in and Stripe checkout (no keys yet; they need the customer's Google client ID and Stripe account), passkeys (these need a real device or security key; the backend tests cover the code logic). Authenticator codes are covered by the suite, and load beyond the earlier measurements in `03-rebuild-roadmap.md`.
