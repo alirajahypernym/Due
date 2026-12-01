@@ -1,6 +1,6 @@
 """Local development data: a verified demo owner, a teammate, a client and two
 projects. Credentials come from DEV_SEED_EMAIL / DEV_SEED_PASSWORD in .env.
-Refuses to run unless DEBUG is on."""
+Refuses to run unless DEBUG is on, or SEED_DEMO=true for a hosted demo."""
 
 from datetime import date, timedelta
 
@@ -19,11 +19,12 @@ class Command(BaseCommand):
     help = "Create local demo data (DEBUG only)."
 
     def handle(self, *args, **opts):
-        if not settings.DEBUG:
-            raise CommandError("seed_dev only runs with DJANGO_DEBUG=true.")
         import environ
 
         env = environ.Env()
+        # A hosted demo (the free Render set-up) opts in with SEED_DEMO=true.
+        if not settings.DEBUG and not env.bool("SEED_DEMO", default=False):
+            raise CommandError("seed_dev only runs with DJANGO_DEBUG=true or SEED_DEMO=true.")
         email = env("DEV_SEED_EMAIL", default="demo@due.localhost")
         password = env("DEV_SEED_PASSWORD", default=None)
         if not password:

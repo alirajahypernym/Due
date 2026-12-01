@@ -57,12 +57,14 @@ def presign_put(key: str, content_type: str, size: int) -> dict:
     """A create-only PUT (If-None-Match: *) bound to the content type and the
     exact length: the store refuses a second PUT to the same key, so an upload
     link can never replace a file."""
-    url = public_client().generate_presigned_url(
-        "put_object",
-        Params={"Bucket": bucket(), "Key": key, "ContentType": content_type, "ContentLength": size, "IfNoneMatch": "*"},
-        ExpiresIn=UPLOAD_TTL,
-    )
-    return {"url": url, "method": "PUT", "headers": {"Content-Type": content_type, "If-None-Match": "*"}}
+    params = {"Bucket": bucket(), "Key": key, "ContentType": content_type, "ContentLength": size}
+    headers = {"Content-Type": content_type}
+    # Some S3-compatible stores (Backblaze B2) refuse If-None-Match; there, the key's
+    # random upload id is what keeps two uploads apart.
+    if settings.S3["conditional_writes"]:
+        params["IfNoneMatch"] = headers["If-None-Match"] = "*"
+    url = public_client().generate_presigned_url("put_object", Params=params, ExpiresIn=UPLOAD_TTL)
+    return {"url": url, "method": "PUT", "headers": headers}
 
 
 def presign_get(key: str, *, filename: str, content_type: str, inline: bool, ttl: int) -> str:

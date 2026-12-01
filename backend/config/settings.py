@@ -22,7 +22,8 @@ environ.Env.read_env(BASE_DIR / ".env")
 DEBUG = env("DJANGO_DEBUG")
 SECRET_KEY = env("DJANGO_SECRET_KEY")
 ALLOWED_HOSTS = env.list("DJANGO_ALLOWED_HOSTS", default=["localhost", "127.0.0.1"])
-FRONTEND_URL = env("FRONTEND_URL", default="http://localhost:3010").rstrip("/")
+# On Render, RENDER_EXTERNAL_URL is the service's own public address.
+FRONTEND_URL = env("FRONTEND_URL", default=env("RENDER_EXTERNAL_URL", default="http://localhost:3010")).rstrip("/")
 
 INSTALLED_APPS = [
     "apps.audit.admin_config.DueAdminConfig",
@@ -214,6 +215,7 @@ S3 = {
     "access_key": env("S3_ACCESS_KEY", default=None),
     "secret_key": env("S3_SECRET_KEY", default=None),
     "region": env("S3_REGION", default="us-east-1"),
+    "conditional_writes": env.bool("S3_CONDITIONAL_WRITES", default=True),  # false for Backblaze B2
 }
 
 # --- Celery -----------------------------------------------------------------
