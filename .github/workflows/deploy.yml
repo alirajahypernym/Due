@@ -1,0 +1,77 @@
+# Deploys a version tag (v1.2.3) to an environment: build and push both
+# images, run database migrations as a one-off task, then roll the services.
+# AWS access is through OIDC into the deploy role; no AWS keys are stored.
+name: deploy
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: staging or prod
+        required: true
+        default: staging
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  deploy:
+    runs-on: ubuntu-24.04
+    environment: ${{ github.event.inputs.environment || 'prod' }}
+    env:
+      AWS_REGION: ${{ vars.AWS_REGION }}
+      CLUSTER: ${{ vars.ECS_CLUSTER }}
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: aws-actions/configure-aws-credentials@e1253824e5c10ff9df46874f81ed3ec929e19cfd # v6.3.0
+        with:
+          role-to-assume: ${{ vars.DEPLOY_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+      - id: ecr
+        uses: aws-actions/amazon-ecr-login@7290e214a610b32bc0eef81748948b6d466a8783 # v2.2.0
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: backend
+          push: true
+          tags: ${{ steps.ecr.outputs.registry }}/due/api:${{ env.TAG }}
+      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: frontend
+          push: true
+          build-args: DUE_API_ORIGIN=http://api.due.internal:8000
+          tags: ${{ steps.ecr.outputs.registry }}/due/web:${{ env.TAG }}
+
+      - name: Register task definitions with the new images
+        env:
+          REGISTRY: ${{ steps.ecr.outputs.registry }}
+        run: |
+          set -euo pipefail
+          for fam in api worker manage web; do
+            image="$REGISTRY/due/api:$TAG"; [ "$fam" = web ] && image="$REGISTRY/due/web:$TAG"
+            aws ecs describe-task-definition --task-definition "$CLUSTER-$fam" --query taskDefinition \
+              | jq --arg img "$image" '.containerDefinitions[0].image = $img
+                  | del(.taskDefinitionArn, .revision, .status, .requiresAttributes, .compatibilities, .registeredAt, .registeredBy)' > td.json
+            aws ecs register-task-definition --cli-input-json file://td.json --query taskDefinition.taskDefinitionArn --output text > "arn-$fam"
+          done
+
+      - name: Migrate the database (one-off task; the deploy stops if it fails)
+        run: |
+          set -euo pipefail
+          net=$(aws ecs describe-services --cluster "$CLUSTER" --services api --query 'services[0].networkConfiguration' --output json)
+          task=$(aws ecs run-task --cluster "$CLUSTER" --launch-type FARGATE --task-definition "$(cat arn-manage)" \
+            --network-configuration "$net" --query 'tasks[0].taskArn' --output text)
+          aws ecs wait tasks-stopped --cluster "$CLUSTER" --tasks "$task"
+          code=$(aws ecs describe-tasks --cluster "$CLUSTER" --tasks "$task" --query 'tasks[0].containers[0].exitCode' --output text)
+          test "$code" = "0"
+
+      - name: Roll the services
+        run: |
+          set -euo pipefail
+          for svc in api worker web; do
+            aws ecs update-service --cluster "$CLUSTER" --service "$svc" --task-definition "$(cat arn-$svc)" > /dev/null
+          done
+          aws ecs wait services-stable --cluster "$CLUSTER" --services api worker web

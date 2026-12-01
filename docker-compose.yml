@@ -1,0 +1,38 @@
+# Local development infrastructure for Due.
+# Ports are offset from defaults so they don't clash with other local projects.
+name: due
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: due
+      POSTGRES_USER: due
+      POSTGRES_PASSWORD: due
+    ports: ["5442:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U due"]
+      interval: 3s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    ports: ["6389:6379"]
+
+  # S3-compatible object storage (data room files, avatars, covers, zip parts)
+  # (SeaweedFS: MinIO no longer publishes public images.) S3 API on :9010.
+  s3:
+    image: chrislusf/seaweedfs:3.97
+    command: server -s3 -s3.port=8333 -dir=/data -master.volumeSizeLimitMB=1024
+    ports: ["9010:8333"]
+    volumes: [s3data:/data]
+
+  # Catches every outgoing email; UI at http://localhost:8035
+  mailpit:
+    image: axllent/mailpit:v1.24
+    ports: ["8035:8025", "1035:1025"]
+
+volumes:
+  pgdata:
+  s3data:

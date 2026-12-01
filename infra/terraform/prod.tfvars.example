@@ -1,0 +1,14 @@
+env           = "prod"
+region        = "ap-southeast-2"
+domain        = "app.doitwithdue.com"
+zone_id       = "Z0000000000000000000"
+mail_domain   = "doitwithdue.com"
+api_image     = "<account>.dkr.ecr.ap-southeast-2.amazonaws.com/due/api:v1.0.0"
+web_image     = "<account>.dkr.ecr.ap-southeast-2.amazonaws.com/due/web:v1.0.0"
+admin_cidrs   = ["203.0.113.0/24"]
+github_repo   = "owner/due"
+legacy_bucket = "the-v0.0.28-bucket"
+alarm_email   = "ops@example.com"
+
+# The Google web client id the legacy app used (NEXT_PUBLIC_GOOGLE_CLIENT_ID there), so Google accounts keep signing in.
+google_client_id = ""

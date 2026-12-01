@@ -1,0 +1,281 @@
+[
+ {
+  "id": "81baf7f7-e30c-4832-9b1b-e4fb02d9dc86",
+  "name": "Financial Information",
+  "subs": [
+   {
+    "id": "9c0f095a-0fc9-474a-b217-c3839240321f",
+    "name": "Financial Statements"
+   },
+   {
+    "id": "2fdca6a3-8f1f-4272-9fa1-94af571aac3e",
+    "name": "Revenue & Profitability"
+   },
+   {
+    "id": "a31fdfb4-2f52-42dd-8162-ebf2422eca7b",
+    "name": "Expenses & Costs"
+   },
+   {
+    "id": "cc47e100-e6db-4ca0-b2b2-f4f565910a8f",
+    "name": "Debt & Capital Structure"
+   },
+   {
+    "id": "99f1f5e2-0bec-484e-a00b-93e102db7da9",
+    "name": "Cash Flow"
+   },
+   {
+    "id": "ff408c8c-2822-4cc2-9a90-8e0bf73a6ac5",
+    "name": "Other"
+   }
+  ]
+ },
+ {
+  "id": "be2dadff-f7ba-459f-85eb-63542fa3e584",
+  "name": "Legal & Regulatory",
+  "subs": [
+   {
+    "id": "09f481f1-5617-480d-9205-4f5afa51b74c",
+    "name": "Corporate Structure"
+   },
+   {
+    "id": "870e6dbd-840f-4818-bfa7-c3a88efa8dda",
+    "name": "Contracts & Agreements"
+   },
+   {
+    "id": "e0893daa-c1b5-424c-ae37-d187d01a9773",
+    "name": "Regulatory Compliance"
+   },
+   {
+    "id": "a14fc892-2ad5-435a-ba0d-1e173d966a5c",
+    "name": "Litigation & Disputes"
+   },
+   {
+    "id": "3c7941e0-d321-4321-bd44-5599f9904459",
+    "name": "Other"
+   }
+  ]
+ },
+ {
+  "id": "e71cf35e-4b4e-4f1d-86b0-6020adb3d622",
+  "name": "Operations",
+  "subs": [
+   {
+    "id": "fa7cf216-6171-409e-88d2-55ce336f73b1",
+    "name": "Business Processes"
+   },
+   {
+    "id": "7792fef3-d31f-4af1-bcd8-6cc36443b60b",
+    "name": "Supply Chain"
+   },
+   {
+    "id": "fe2b482d-eade-481e-ae96-8ff0a79236fd",
+    "name": "Facilities & Equipment"
+   },
+   {
+    "id": "b25e26bc-986f-476d-ac4d-0d867d89a5f8",
+    "name": "Production & Manufacturing"
+   },
+   {
+    "id": "388521cb-ef36-4556-b4f9-1e4737ef1152",
+    "name": "Other"
+   }
+  ]
+ },
+ {
+  "id": "b2b94eeb-38f8-4650-be40-3f7b3f0e9ff3",
+  "name": "Human Resources",
+  "subs": [
+   {
+    "id": "13eef197-77e8-43ce-a517-b81d62bf0f36",
+    "name": "Organization & Management"
+   },
+   {
+    "id": "14a7de8c-7b7f-4f28-891b-2d60b2d5540b",
+    "name": "Workforce"
+   },
+   {
+    "id": "f52cf694-e388-4660-b527-77283545e75e",
+    "name": "Benefits & Compensation"
+   },
+   {
+    "id": "22fd329a-96b9-4126-abbc-7924d041371b",
+    "name": "Labor Relations"
+   },
+   {
+    "id": "f9ed8fa4-8e34-4476-b0ae-5b366a252ed1",
+    "name": "Other"
+   }
+  ]
+ },
+ {
+  "id": "cece3c5c-712d-4035-bb06-f7b62d0e515e",
+  "name": "Technology & IT",
+  "subs": [
+   {
+    "id": "e5f926e7-d50f-4401-bbbc-d8a8a6c240a2",
+    "name": "IT Infrastructure"
+   },
+   {
+    "id": "9caf3317-33f6-45b1-a50d-b5176a44e972",
+    "name": "Software & Applications"
+   },
+   {
+    "id": "e4ebaf84-6811-422f-b208-ca5621b944ef",
+    "name": "Data & Analytics"
+   },
+   {
+    "id": "1ec90650-caa6-4f81-8ae8-f254b9d095d0",
+    "name": "IT Security & Compliance"
+   },
+   {
+    "id": "3a4c8baa-323f-49cd-9765-442bb502f5d5",
+    "name": "Other"
+   }
+  ]
+ },
+ {
+  "id": "19fc9c68-a1ba-4be2-bf41-3e13a76b5abe",
+  "name": "Intellectual Property",
+  "subs": [
+   {
+    "id": "917826aa-0097-4e78-bae2-aabfa4740730",
+    "name": "Patents"
+   },
+   {
+    "id": "87ad008a-f198-45e3-ab8b-a97125a0b31d",
+    "name": "Trademarks & Branding"
+   },
+   {
+    "id": "ad1d1b4e-662e-4fed-a527-927070adf548",
+    "name": "Copyrights"
+   },
+   {
+    "id": "49ce91cc-b5e7-43eb-bc11-0387fbcc6a95",
+    "name": "Trade Secrets & Know-How"
+   },
+   {
+    "id": "b7f94389-73c7-494b-8db1-923b67cd47ac",
+    "name": "Other"
+   }
+  ]
+ },
+ {
+  "id": "1b6c1f45-b271-4fa5-8df2-b6da4851fd3c",
+  "name": "Sales & Marketing",
+  "subs": [
+   {
+    "id": "67c73ec8-e0b2-4ac9-82ce-75f406999029",
+    "name": "Sales Operations"
+   },
+   {
+    "id": "dfd91f48-1169-49f8-91a0-d12ee509cb94",
+    "name": "Customers & Markets"
+   },
+   {
+    "id": "4537cfa4-ffaa-4bdc-b6aa-b2707f01de43",
+    "name": "Marketing Strategy"
+   },
+   {
+    "id": "231660b8-a09b-493c-a9aa-765b1e94010d",
+    "name": "Distribution Channels"
+   },
+   {
+    "id": "87a815d9-d904-4925-8cdb-1c8d8870f867",
+    "name": "Other"
+   }
+  ]
+ },
+ {
+  "id": "eb35a8c8-f144-4ea3-b214-a680a95bccb2",
+  "name": "Products & Services",
+  "subs": [
+   {
+    "id": "940b95da-1920-48a3-b3e8-928d792839f2",
+    "name": "Product Portfolio"
+   },
+   {
+    "id": "31bba9c8-9918-4945-b3a2-fc7be0793f6a",
+    "name": "Product Development"
+   },
+   {
+    "id": "4a6e8437-e8d2-421b-a3da-8cfee3d3bdf3",
+    "name": "Services Portfolio"
+   },
+   {
+    "id": "d8e53332-b6ae-4446-9387-1d8012005f6d",
+    "name": "Quality & Compliance"
+   },
+   {
+    "id": "8c724069-138c-4195-8cb3-260834c4fb08",
+    "name": "Other"
+   }
+  ]
+ },
+ {
+  "id": "79733c60-df4b-48c8-b865-b164fef2eb40",
+  "name": "Synergies & Integration",
+  "subs": [
+   {
+    "id": "b0eb04a7-882c-4567-929b-e3d089b295b0",
+    "name": "Cost Synergies"
+   },
+   {
+    "id": "0a669976-61c2-4f18-a59f-c73dbaf9993f",
+    "name": "Revenue Synergies"
+   },
+   {
+    "id": "74038b34-0dfa-480e-9edf-5337d15b4462",
+    "name": "Integration Planning"
+   },
+   {
+    "id": "27b8e1ee-cb44-4b15-8ce1-014bcb395464",
+    "name": "Risks & Mitigations"
+   },
+   {
+    "id": "09a0a2b5-0a82-4c4c-b4e4-e47c7edf51d7",
+    "name": "Other"
+   }
+  ]
+ },
+ {
+  "id": "b825b455-7068-4754-8a82-cb46fafa86f8",
+  "name": "ESG (Environmental, Social & Governance)",
+  "subs": [
+   {
+    "id": "9574dd79-afa0-43f0-b380-8a15db3feb60",
+    "name": "Environmental"
+   },
+   {
+    "id": "da150d89-60a2-48ea-b3a8-dd167e32e27b",
+    "name": "Social Responsibility"
+   },
+   {
+    "id": "62dfbe27-20b1-4307-9b94-4f11e1642957",
+    "name": "Corporate Governance"
+   },
+   {
+    "id": "18c31f78-1c87-497f-8875-b14be35f13fe",
+    "name": "Risk Management"
+   },
+   {
+    "id": "a946e68b-4cc7-4972-93d4-4a0ed783e361",
+    "name": "Other"
+   }
+  ]
+ },
+ {
+  "id": "06051866-e819-407f-98af-342fe5f9cafd",
+  "name": "Tax",
+  "subs": [
+   {
+    "id": "0d6130ea-c722-4c34-9031-fa0fe78bbc39",
+    "name": "Other"
+   }
+  ]
+ },
+ {
+  "id": "4ec72d3d-5653-4fb9-a0fe-b3d04bf9ba63",
+  "name": "Other",
+  "subs": []
+ }
+]

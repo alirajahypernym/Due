@@ -1,0 +1,10 @@
+output "url" { value = "https://${var.domain}" }
+output "ecr_api" { value = aws_ecr_repository.repo["api"].repository_url }
+output "ecr_web" { value = aws_ecr_repository.repo["web"].repository_url }
+output "cluster" { value = aws_ecs_cluster.main.name }
+output "deploy_role_arn" { value = aws_iam_role.deploy.arn }
+output "files_bucket" { value = aws_s3_bucket.files.bucket }
+output "private_subnets" { value = aws_subnet.private[*].id }
+output "tasks_security_group" { value = aws_security_group.tasks.id }
+output "manage_task_definition" { value = aws_ecs_task_definition.manage.family }
+output "app_secret_arn" { value = aws_secretsmanager_secret.app.arn }
