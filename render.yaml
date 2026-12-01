@@ -1,7 +1,7 @@
 # Due on Render's FREE plan: a test version for the customer to try.
 # In Render: New → Blueprint → pick this repository. See docs/06-render.md.
 #
-#   due       the app and the API in one service (deploy/render/Dockerfile)
+#   due       the app and the API in one service (Dockerfile at the root)
 #   due-redis cache, sessions, live notifications
 #   due-db    Postgres 17 (Render deletes free databases after 30 days)
 #
@@ -14,7 +14,7 @@ services:
     runtime: docker
     region: singapore
     plan: free
-    dockerfilePath: ./deploy/render/Dockerfile
+    dockerfilePath: ./Dockerfile
     dockerContext: .
     healthCheckPath: /login
     envVars:

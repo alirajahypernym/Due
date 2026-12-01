@@ -1,7 +1,7 @@
 # Due as ONE service, for Render's free plan (a test version for the customer).
 # The Next.js app is public and proxies /api to Django on 127.0.0.1 inside the
 # same container; background jobs run inline (no worker on the free plan).
-# Built from the repository root: docker build -f deploy/render/Dockerfile .
+# Built from the repository root: docker build .  (Render finds it here by default.)
 
 FROM node:22.21.1-bookworm-slim AS web
 WORKDIR /app

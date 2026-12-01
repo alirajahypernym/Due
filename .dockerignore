@@ -1,4 +1,4 @@
-# For builds from the repository root (deploy/render/Dockerfile).
+# For builds from the repository root (Dockerfile).
 legacy
 .git
 **/node_modules

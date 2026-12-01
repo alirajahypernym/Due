@@ -9,7 +9,7 @@ There are two Blueprints:
 
 | Name | What it is |
 |---|---|
-| due | The app and the API in one free service (`deploy/render/Dockerfile`) |
+| due | The app and the API in one free service (the `Dockerfile` at the root) |
 | due-redis | Cache, sessions, live notifications (free) |
 | due-db | Postgres 17 (free) |
 
