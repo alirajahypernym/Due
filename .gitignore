@@ -2,7 +2,7 @@
 # .gitignore too; this file covers the whole project on its own.
 
 # --- Legacy reference checkouts (separate repositories, read-only) ---------------
-legacy/
+/legacy/
 
 # --- Secrets and local settings ---------------------------------------------------
 .env
