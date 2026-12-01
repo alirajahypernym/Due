@@ -7,6 +7,7 @@ python manage.py migrate --noinput
 python manage.py ensure_storage || echo "WARNING: storage set-up failed; check the S3_* values."
 if [ "$SEED_DEMO" = "true" ]; then
   python manage.py seed_dev || echo "WARNING: demo data was not created."
+  python manage.py seed_showcase || echo "WARNING: the Project Harbour demo deal was not created."
 fi
 
 # One process with many threads: live notifications hold a thread each, and the
