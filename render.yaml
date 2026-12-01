@@ -1,0 +1,148 @@
+# Due on Render (Blueprint). In Render: New → Blueprint → pick this repository.
+# Render asks for every value marked `sync: false` the first time; see docs/06-render.md.
+#
+#   due-web     public  Next.js app; the browser only ever talks to this, /api is proxied
+#   due-api     private Django API (no public URL); migrations run before each deploy
+#   due-worker  Celery: emails, zips, Word/PowerPoint previews, imports
+#   due-redis   cache, sessions, Celery queue
+#   due-db      Postgres 17
+#
+# Files are not stored on Render: uploads go straight from the browser to an S3 bucket.
+
+services:
+  - type: web
+    name: due-web
+    runtime: docker
+    region: singapore
+    plan: starter
+    dockerfilePath: ./frontend/Dockerfile
+    dockerContext: ./frontend
+    buildFilter:
+      paths: ["frontend/**"]
+    envVars:
+      # Baked into the /api proxy at build time (Render passes env vars as build args).
+      - key: DUE_API_HOSTPORT
+        fromService:
+          type: pserv
+          name: due-api
+          property: hostport
+
+  - type: pserv
+    name: due-api
+    runtime: docker
+    region: singapore
+    plan: starter
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    buildFilter:
+      paths: ["backend/**"]
+    preDeployCommand: python manage.py migrate --noinput
+    envVars:
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      # Only due-web can reach this private service, and it sends the API's internal
+      # hostname, which Render assigns. Links in emails use FRONTEND_URL, never Host.
+      - key: DJANGO_ALLOWED_HOSTS
+        value: "*"
+      - key: FRONTEND_URL # https://due-web.onrender.com, or your own domain later
+        sync: false
+      # Render's edge appends the visitor's address; Next passes the header on as is.
+      - key: TRUSTED_PROXY_COUNT
+        value: "1"
+      - key: GUNICORN_WORKERS
+        value: "2"
+      - key: GUNICORN_THREADS
+        value: "16"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: due-db
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: due-redis
+          property: connectionString
+      # File storage: an AWS S3 bucket (see docs/06-render.md for its CORS rule).
+      - key: S3_BUCKET
+        sync: false
+      - key: S3_REGION
+        sync: false
+      - key: S3_ACCESS_KEY
+        sync: false
+      - key: S3_SECRET_KEY
+        sync: false
+      # Email through any SMTP provider (Amazon SES SMTP, Postmark, Resend, Brevo...).
+      - key: EMAIL_HOST
+        sync: false
+      - key: EMAIL_PORT
+        value: "587"
+      - key: EMAIL_USE_TLS
+        value: "true"
+      - key: EMAIL_HOST_USER
+        sync: false
+      - key: EMAIL_HOST_PASSWORD
+        sync: false
+      - key: DEFAULT_FROM_EMAIL # e.g. Due <no-reply@doitwithdue.com>
+        sync: false
+      # Optional: GOOGLE_CLIENT_ID empty hides the Google button; Stripe empty means no checkout.
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: STRIPE_SECRET_KEY
+        sync: false
+      - key: STRIPE_WEBHOOK_SECRET
+        sync: false
+      - key: STRIPE_PRICE_TEAMS_MONTH
+        sync: false
+      - key: STRIPE_PRICE_TEAMS_YEAR
+        sync: false
+
+  - type: worker
+    name: due-worker
+    runtime: docker
+    region: singapore
+    plan: starter
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    buildFilter:
+      paths: ["backend/**"]
+    dockerCommand: celery -A config worker -l info --concurrency 2 --max-tasks-per-child 200
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: due-db
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: due-redis
+          property: connectionString
+      # Everything else is the API's own value, so it is entered once.
+      - { key: DJANGO_SECRET_KEY, fromService: { type: pserv, name: due-api, envVarKey: DJANGO_SECRET_KEY } }
+      - { key: FRONTEND_URL, fromService: { type: pserv, name: due-api, envVarKey: FRONTEND_URL } }
+      - { key: S3_BUCKET, fromService: { type: pserv, name: due-api, envVarKey: S3_BUCKET } }
+      - { key: S3_REGION, fromService: { type: pserv, name: due-api, envVarKey: S3_REGION } }
+      - { key: S3_ACCESS_KEY, fromService: { type: pserv, name: due-api, envVarKey: S3_ACCESS_KEY } }
+      - { key: S3_SECRET_KEY, fromService: { type: pserv, name: due-api, envVarKey: S3_SECRET_KEY } }
+      - { key: EMAIL_HOST, fromService: { type: pserv, name: due-api, envVarKey: EMAIL_HOST } }
+      - { key: EMAIL_PORT, fromService: { type: pserv, name: due-api, envVarKey: EMAIL_PORT } }
+      - { key: EMAIL_USE_TLS, fromService: { type: pserv, name: due-api, envVarKey: EMAIL_USE_TLS } }
+      - { key: EMAIL_HOST_USER, fromService: { type: pserv, name: due-api, envVarKey: EMAIL_HOST_USER } }
+      - { key: EMAIL_HOST_PASSWORD, fromService: { type: pserv, name: due-api, envVarKey: EMAIL_HOST_PASSWORD } }
+      - { key: DEFAULT_FROM_EMAIL, fromService: { type: pserv, name: due-api, envVarKey: DEFAULT_FROM_EMAIL } }
+      - { key: STRIPE_SECRET_KEY, fromService: { type: pserv, name: due-api, envVarKey: STRIPE_SECRET_KEY } }
+
+  - type: keyvalue
+    name: due-redis
+    region: singapore
+    plan: starter
+    maxmemoryPolicy: noeviction # Celery's queue must never be evicted
+    ipAllowList: [] # reachable only from inside Render
+
+databases:
+  - name: due-db
+    region: singapore
+    plan: basic-1gb
+    databaseName: due
+    user: due
+    postgresMajorVersion: "17"
+    ipAllowList: [] # reachable only from inside Render

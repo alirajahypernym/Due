@@ -26,4 +26,5 @@ EXPOSE 8000
 # Threads, not async workers: each live-notification stream holds one
 # thread for up to five minutes (STREAM_SECONDS), so 4 x 32 threads serve
 # about a hundred open tabs per task. Scale tasks, not threads, beyond that.
-CMD ["gunicorn", "config.wsgi:application", "--bind", "0.0.0.0:8000", "--workers", "4", "--threads", "32", "--worker-class", "gthread", "--timeout", "330", "--graceful-timeout", "30", "--access-logfile", "-", "--forwarded-allow-ips", "*"]
+# PORT, GUNICORN_WORKERS and GUNICORN_THREADS let a smaller host (Render) run fewer.
+CMD ["sh", "-c", "exec gunicorn config.wsgi:application --bind 0.0.0.0:${PORT:-8000} --workers ${GUNICORN_WORKERS:-4} --threads ${GUNICORN_THREADS:-32} --worker-class gthread --timeout 330 --graceful-timeout 30 --access-logfile - --forwarded-allow-ips '*'"]

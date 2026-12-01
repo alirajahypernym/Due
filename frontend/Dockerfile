@@ -12,6 +12,9 @@ COPY . .
 # The API origin is baked into the rewrites at build time.
 ARG DUE_API_ORIGIN=http://api.due.internal:8000
 ENV DUE_API_ORIGIN=$DUE_API_ORIGIN
+# On Render the API is a private service; its internal host:port is passed instead.
+ARG DUE_API_HOSTPORT=
+ENV DUE_API_HOSTPORT=$DUE_API_HOSTPORT
 RUN npm run build
 
 FROM node:22.21.1-alpine3.22 AS run

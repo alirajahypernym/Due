@@ -200,12 +200,16 @@ AWS_REGION = env("AWS_REGION", default="ap-southeast-2")
 SES_CONFIGURATION_SET = env("SES_CONFIGURATION_SET", default="")
 EMAIL_HOST = env("EMAIL_HOST", default="localhost")
 EMAIL_PORT = env.int("EMAIL_PORT", default=1025)
+# A hosted SMTP provider (Render has no mail service of its own) signs in over TLS.
+EMAIL_HOST_USER = env("EMAIL_HOST_USER", default="")
+EMAIL_HOST_PASSWORD = env("EMAIL_HOST_PASSWORD", default="")
+EMAIL_USE_TLS = env.bool("EMAIL_USE_TLS", default=False)
 DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default="Due <no-reply@due.localhost>")
 
 # --- Object storage ---------------------------------------------------------
 S3 = {
-    "endpoint_url": env("S3_ENDPOINT_URL", default=None),
-    "public_endpoint_url": env("S3_PUBLIC_ENDPOINT_URL", default=None),
+    "endpoint_url": env("S3_ENDPOINT_URL", default="") or None,  # empty means AWS S3
+    "public_endpoint_url": env("S3_PUBLIC_ENDPOINT_URL", default="") or None,
     "bucket": env("S3_BUCKET", default="due-dataroom"),
     "access_key": env("S3_ACCESS_KEY", default=None),
     "secret_key": env("S3_SECRET_KEY", default=None),
