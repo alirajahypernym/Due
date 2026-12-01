@@ -1,8 +1,8 @@
 """Who sees and does what with RFIs (the v3 rules).
 
 - Managers and teams with viewAllRFIs / manageAllRFIs see every RFI;
-  anyone else sees what they created, are assigned to, or whose audience
-  holds one of their teams.
+  anyone else sees what they or a teammate created, are assigned to, or
+  whose audience holds one of their teams.
 - Externals (clients, vendors) never see an RFI created by another external
   they share no team with, and read others' answers only when they may see
   the author and the answer isn't an internal note.
@@ -44,7 +44,11 @@ class RfiAccess:
     def visible(self):
         qs = Rfi.objects.filter(project=self.project, deleted_at__isnull=True)
         if not self.sees_all:
-            qs = qs.filter(Q(created_by_id=self.user_id) | Q(assignees=self.user_id) | Q(audience__in=self.team_ids)).distinct()
+            # A request is also shown to the creator's teammates: the request form promises
+            # "Only your team and assignees" when no audience is chosen.
+            qs = qs.filter(
+                Q(created_by_id=self.user_id) | Q(created_by_id__in=self.teammates) | Q(assignees=self.user_id) | Q(audience__in=self.team_ids)
+            ).distinct()
         if self.external:
             allowed = self.internal | self.teammates | {self.user_id}
             qs = qs.filter(created_by_id__in=allowed)

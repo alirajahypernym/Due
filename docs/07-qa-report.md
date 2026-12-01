@@ -42,6 +42,7 @@ sh qa/run-local.sh
 | 2 | **A bidder could see the other bidders' teams.** Project → Teams listed every team's name and members. | High | Clients and vendors see only their own teams. Test: `test_bidders_see_only_their_own_project_teams` |
 | 3 | **Other bidders appeared in project people lists:** project cards, the project overview, "recent projects", and the data room's people list. | High | One rule, `people_visible_to` in `apps/projects/access.py`, applied to all of them; it is the same rule the data room already used. Test: `test_bidders_dont_see_each_other_in_project_people` |
 | 4 | Report downloads asked for a paid plan on the free demo, which has no Stripe, so they could never work. | Medium (demo only) | `ENFORCE_PAID_FEATURES=false` on the free blueprint. The real deployment still asks for a plan. |
+| 6 | **A bidder's colleagues couldn't see the requests it raised**, though the request form says "Only your team and assignees". Two people at the same bidder would ask the same question twice. | Medium | Requests are also shown to the creator's teammates; other bidders still can't see them. Found in live testing as Daniel. Test: `test_a_bidders_teammates_see_its_requests_but_other_bidders_dont` |
 | 5 | Between 1024 and 1280 px wide, the data room's Name column was squeezed to one character. | Medium (layout) | The Document type column now appears from 1280 px. |
 
 Each of the fixes for 1–3 has a test that was seen to fail before the fix and to pass after it.

@@ -183,3 +183,28 @@ def test_status_cannot_be_set_to_approved_directly(owner_client, project):
     r = owner_client.post(u(project), {"question": "Q"}, format="json").json()
     bad = owner_client.patch(u(project, f"/{r['number']}"), {"status": "APPROVED"}, format="json")
     assert bad.status_code == 422 and bad.json()["code"] == "invalid_status"
+
+
+def test_a_bidders_teammates_see_its_requests_but_other_bidders_dont(owner, org, owner_client, django_user_model):
+    """Found in live QA: Emma's request was hidden from Daniel on the same bidder team,
+    though the form says "Only your team and assignees"."""
+    from apps.orgs.models import Membership, Role
+
+    from .conftest import client_for
+
+    p = owner_client.post("/api/v1/projects", {"name": "Sale", "kind": "MA"}, format="json").json()
+    base = f"/api/v1/projects/{p['id']}"
+    users = {}
+    for team_name, people in (("Bidder A", ("a1", "a2")), ("Bidder B", ("b1",))):
+        t = owner_client.post(f"{base}/teams", {"name": team_name, "side": "BUY", "flags": ["createRFIs"]}, format="json").json()
+        for n in people:
+            u = django_user_model.objects.create_user(email=f"{n}@example.com", password="x-long-password-1", name=n)
+            Membership.objects.create(organization=org, user=u, role=Role.CLIENT)
+            owner_client.post(f"{base}/teams/{t['id']}/members", {"user_id": u.id}, format="json")
+            users[n] = u
+    r = client_for(users["a1"]).post(f"{base}/rfis", {"question": "Bidder A question"}, format="json")
+    assert r.status_code == 201
+    n = r.json()["number"]
+    assert client_for(users["a2"]).get(f"{base}/rfis/{n}").status_code == 200
+    assert client_for(users["b1"]).get(f"{base}/rfis/{n}").status_code == 404
+    assert "Bidder A question" not in client_for(users["b1"]).get(f"{base}/rfis").content.decode()
