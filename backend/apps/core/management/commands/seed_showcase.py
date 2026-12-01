@@ -403,8 +403,9 @@ class Command(BaseCommand):
         # Requests (outside the big transaction: services notify on commit) ----------
         cats = {c.name.lower(): c.id for c in Category.objects.filter(project__isnull=True)}
 
-        def cat(*words):
-            return [cid for name, cid in cats.items() if any(w in name for w in words)][:1]
+        def cat(*names):
+            # Exact names from Due's shared request categories.
+            return [cats[n.lower()] for n in names if n.lower() in cats][:1]
 
         def ra_for(user):
             m = Membership.objects.get(organization=org, user=user)
@@ -412,21 +413,21 @@ class Command(BaseCommand):
             return RfiAccess(acc, m), Room(acc, m)
 
         asks = [
-            ("emma", "Please confirm whether Pacific Retail Group's consent to the change of control has been sought, and provide any correspondence.", "HIGH", ("legal", "commercial"), 9,
+            ("emma", "Please confirm whether Pacific Retail Group's consent to the change of control has been sought, and provide any correspondence.", "HIGH", ("Contracts & Agreements",), 9,
              [("priya", "Consent has not yet been sought. The board's strategy is to approach Pacific Retail Group after signing, with the preferred bidder. Draft consent letter to follow.", ["msa"], False),
               ("james", "Internal: do not share the draft consent letter until the preferred bidder is chosen.", [], True)], "IN_PROGRESS"),
-            ("emma", "Provide the FY25 management accounts reconciled to the general ledger, with a breakdown of revenue by customer.", "HIGH", ("financ",), 8,
+            ("emma", "Provide the FY25 management accounts reconciled to the general ledger, with a breakdown of revenue by customer.", "HIGH", ("Financial Information",), 8,
              [("michael", "Uploaded to 02 Financial. Pacific Retail Group is 31% of FY25 revenue and Southern Foods 12%.", ["accounts"], False)], "APPROVED"),
-            ("daniel", "Has the lessor of the Port Botany warehouse been asked for consent to the change of control?", "MEDIUM", ("property", "real"), 6,
+            ("daniel", "Has the lessor of the Port Botany warehouse been asked for consent to the change of control?", "MEDIUM", ("Facilities & Equipment",), 6,
              [("priya", "Not yet. Clause 11 of the lease treats a change of control as an assignment; we plan to seek consent once a preferred bidder is selected.", ["botany"], False)], "COMPLETED"),
-            ("emma", "Please provide details of the overtime review under the Enterprise Agreement, including the estimated underpayment and remediation plan.", "HIGH", ("employ", "hr"), 4, [], "NOT_STARTED"),
-            ("daniel", "List all related-party transactions in FY24 and FY25.", "LOW", ("financ",), 3,
+            ("emma", "Please provide details of the overtime review under the Enterprise Agreement, including the estimated underpayment and remediation plan.", "HIGH", ("Human Resources",), 4, [], "NOT_STARTED"),
+            ("daniel", "List all related-party transactions in FY24 and FY25.", "LOW", ("Financial Statements",), 3,
              [("michael", "There were none apart from director fees disclosed in note 21 of the FY24 financial statements.", ["fs"], False)], "IN_PROGRESS"),
-            ("liam", "Please provide the covenant compliance certificates for the CBA facility for the last four quarters.", "MEDIUM", ("financ",), 7,
+            ("liam", "Please provide the covenant compliance certificates for the CBA facility for the last four quarters.", "MEDIUM", ("Debt & Capital Structure",), 7,
              [("michael", "Certificates for Q1-Q4 FY26 show leverage between 1.4x and 1.7x, well inside the 2.5x covenant. Copies to be uploaded.", ["loan"], False)], "IN_PROGRESS"),
-            ("liam", "Are any customer contracts terminable on a change of control apart from Pacific Retail Group?", "HIGH", ("legal", "commercial"), 5,
+            ("liam", "Are any customer contracts terminable on a change of control apart from Pacific Retail Group?", "HIGH", ("Contracts & Agreements",), 5,
              [("priya", "No. The Southern Foods agreement expressly provides that a change of control is not an assignment (clause 3).", ["southern"], False)], "APPROVED"),
-            ("liam", "Provide the insurance claims history for the last five years.", "LOW", ("insur", "risk"), 2, [], "NOT_STARTED"),
+            ("liam", "Provide the insurance claims history for the last five years.", "LOW", ("Risk Management",), 2, [], "NOT_STARTED"),
         ]
         for who, question, prio, words, d, answers, status in asks:
             ra, broom = ra_for(u[who])
@@ -446,7 +447,7 @@ class Command(BaseCommand):
             ra_m, _ = ra_for(u["james"])
             bidder_team = nb if who in ("emma", "daniel") else hp
             rfis.update(ra_m, u["james"], broom, type(r).objects.get(pk=r.pk), {
-                "assignee_ids": [u["priya"].id] if "employ" not in words[0] else [u["sara"].id],
+                "assignee_ids": [u["sara"].id] if words[0] in ("Human Resources", "Facilities & Equipment") else [u["priya"].id],
                 "audience_team_ids": [bidder_team.id],  # the whole bidder team follows its requests
             })
 
