@@ -220,3 +220,12 @@ def test_review_settings_keep_report_templates(owner_client, project):
     review = Template.objects.filter(system=True, kind="REVIEW").first()
     owner_client.put(P.format(p=project["id"]) + "/templates", {"template_ids": [review.id]}, format="json")
     assert owner_client.get(u(project)).json()["project"][0]["id"] == report.id
+
+
+def test_demo_without_stripe_lets_trials_download(settings, client, django_user_model):
+    """ENFORCE_PAID_FEATURES=false (the free Render demo) skips the plan gate."""
+    from apps.billing.limits import require_plan
+    from apps.orgs.models import Organization
+
+    settings.ENFORCE_PAID_FEATURES = False
+    require_plan(Organization(name="x", plan="TRIAL"), "Downloading reports")  # no error

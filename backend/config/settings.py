@@ -236,6 +236,7 @@ BILLING_PRICES = {
     },
 }
 BILLING_CURRENCY = env("BILLING_CURRENCY", default="usd")
+ENFORCE_PAID_FEATURES = env.bool("ENFORCE_PAID_FEATURES", default=True)  # false on the free demo
 SALES_EMAIL = env("SALES_EMAIL", default="sales@doitwithdue.com")
 
 # --- Legacy migration ------------------------------------------------------

@@ -42,6 +42,9 @@ services:
       # A demo organization with sample projects, created on first start.
       # Sign in as demo@due.localhost with the generated DEV_SEED_PASSWORD
       # (Render → due → Environment shows it).
+      # No Stripe on the demo, so trials may use paid features (report downloads...).
+      - key: ENFORCE_PAID_FEATURES
+        value: "false"
       - key: SEED_DEMO
         value: "true"
       - key: DEV_SEED_PASSWORD
