@@ -12,7 +12,7 @@ from django.http import Http404
 
 from apps.orgs.models import MANAGER_ROLES
 
-from .models import ALL_FLAGS, Project, Side, Team
+from .models import ALL_FLAGS, Project, Side, Team, TeamMember
 
 
 @dataclass
@@ -73,3 +73,21 @@ def get_project_access(request, key: str) -> ProjectAccess:
     if access is None:
         raise Http404
     return access
+
+
+def people_visible_to(membership, project) -> set[str] | None:
+    """The user ids a caller may see on a project, or None for everyone.
+
+    Clients and vendors are kept apart (bidders must not learn who the other bidders
+    are): they see the organization's own people, themselves and their own teammates."""
+    from apps.dataroom.room import EXTERNAL_ROLES
+    from apps.orgs.models import Membership
+
+    if membership is None or membership.role not in EXTERNAL_ROLES:
+        return None
+    internal = set(
+        Membership.objects.filter(organization_id=project.organization_id).exclude(role__in=EXTERNAL_ROLES).values_list("user_id", flat=True)
+    )
+    my_teams = Team.objects.filter(project=project, members__user_id=membership.user_id, deleted_at__isnull=True)
+    mates = set(TeamMember.objects.filter(team__in=my_teams).values_list("user_id", flat=True))
+    return internal | mates | {membership.user_id}

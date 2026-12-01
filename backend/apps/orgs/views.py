@@ -92,7 +92,13 @@ class MembersView(APIView):
     permission_classes = [HasOrganization]
 
     def get(self, request):
+        from apps.dataroom.room import EXTERNAL_ROLES
+
         qs = request.organization.memberships.select_related("user").order_by("user__name")
+        # Clients and vendors are kept apart: a bidder sees the organization's own people
+        # and themselves, never the other clients or vendors (who they are is confidential).
+        if request.membership.role in EXTERNAL_ROLES:
+            qs = qs.exclude(role__in=EXTERNAL_ROLES).union(qs.filter(user_id=request.user.id)).order_by("user__name")
         return Response(
             {
                 "members": MemberSerializer(qs, many=True).data,

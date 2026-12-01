@@ -101,3 +101,72 @@ def test_invite_several_people_at_once(owner_client, org, django_capture_on_comm
     org.save(update_fields=["max_seats"])
     full = owner_client.post("/api/v1/orgs/invitations", {"invites": [{"email": "d@x.example", "role": "MEMBER"}]}, format="json")
     assert full.json()["code"] == "seat_limit"
+
+
+def test_clients_and_vendors_dont_see_each_other_in_members(owner, org, django_user_model):
+    """A bidder must not learn who the other bidders or vendors are (found in end-to-end QA)."""
+    from apps.orgs.models import Membership, Role
+
+    from .conftest import client_for
+
+    people = {}
+    for name, role in (("bidder-a", Role.CLIENT), ("bidder-b", Role.CLIENT), ("supplier", Role.VENDOR), ("staff", Role.MEMBER)):
+        u = django_user_model.objects.create_user(email=f"{name}@example.com", password="x-long-password-1", name=name)
+        Membership.objects.create(organization=org, user=u, role=role)
+        people[name] = u
+
+    def emails(user):
+        r = client_for(user).get("/api/v1/orgs/members")
+        assert r.status_code == 200
+        return {m["user"]["email"] for m in r.json()["members"]}
+
+    seen = emails(people["bidder-a"])
+    assert {"bidder-a@example.com", "staff@example.com", owner.email} <= seen
+    assert "bidder-b@example.com" not in seen and "supplier@example.com" not in seen
+    assert "bidder-a@example.com" not in emails(people["supplier"])
+    # Internal people still see everyone.
+    assert {"bidder-a@example.com", "bidder-b@example.com", "supplier@example.com"} <= emails(people["staff"])
+
+
+def test_bidders_see_only_their_own_project_teams(owner, org, owner_client, django_user_model):
+    """Another bidder's team, its name and its people, stays hidden from a bidder."""
+    from apps.orgs.models import Membership, Role
+
+    from .conftest import client_for
+
+    p = owner_client.post("/api/v1/projects", {"name": "Sale", "kind": "MA"}, format="json").json()
+    base = f"/api/v1/projects/{p['id']}/teams"
+    users = {}
+    for name in ("a", "b"):
+        u = django_user_model.objects.create_user(email=f"bidder-{name}@example.com", password="x-long-password-1", name=f"Bidder {name}")
+        Membership.objects.create(organization=org, user=u, role=Role.CLIENT)
+        t = owner_client.post(base, {"name": f"Bidder {name.upper()} team", "side": "BUY"}, format="json").json()
+        owner_client.post(f"{base}/{t['id']}/members", {"user_id": u.id}, format="json")
+        users[name] = u
+    seen = client_for(users["a"]).get(base).json()
+    names = {t["name"] for t in seen}
+    people = {m["email"] for t in seen for m in t["members"]}
+    assert names == {"Bidder A team"} and "bidder-b@example.com" not in people
+    assert {"Bidder A team", "Bidder B team"} <= {t["name"] for t in owner_client.get(base).json()}
+
+
+def test_bidders_dont_see_each_other_in_project_people(owner, org, owner_client, django_user_model):
+    """Project cards, the overview and the data room's people list hide other bidders."""
+    from apps.orgs.models import Membership, Role
+
+    from .conftest import client_for
+
+    p = owner_client.post("/api/v1/projects", {"name": "Sale", "kind": "MA"}, format="json").json()
+    base = f"/api/v1/projects/{p['id']}"
+    users = {}
+    for name in ("a", "b"):
+        u = django_user_model.objects.create_user(email=f"bidder-{name}@example.com", password="x-long-password-1", name=f"Bidder {name}")
+        Membership.objects.create(organization=org, user=u, role=Role.CLIENT)
+        t = owner_client.post(f"{base}/teams", {"name": f"Bidder {name.upper()}", "side": "BUY"}, format="json").json()
+        owner_client.post(f"{base}/teams/{t['id']}/members", {"user_id": u.id}, format="json")
+        users[name] = u
+    a = client_for(users["a"])
+    for path in (base, "/api/v1/projects", "/api/v1/projects/recent", f"{base}/dataroom/people"):
+        r = a.get(path)
+        assert r.status_code == 200 and "bidder-b@example.com" not in r.content.decode(), path
+    assert "bidder-b@example.com" in owner_client.get(f"{base}/dataroom/people").content.decode()

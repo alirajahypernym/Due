@@ -44,7 +44,7 @@ class ProjectsView(APIView):
         if q:
             qs = qs.filter(Q(name__icontains=q) | Q(description__icontains=q))
         qs = _with_details(qs, request.user).order_by("-created_at")
-        return Response(ProjectSerializer(qs, many=True).data)
+        return Response(ProjectSerializer(qs, many=True, context={"request": request}).data)
 
     def post(self, request):
         if request.membership.role in (Role.CLIENT, Role.VENDOR):
@@ -62,7 +62,7 @@ class RecentProjectsView(APIView):
     def get(self, request):
         qs = _with_details(visible_projects(request.membership).filter(archived_at__isnull=True), request.user)
         qs = qs.order_by("-my_last_visit", "-created_at")[:6]
-        return Response(ProjectSerializer(qs, many=True).data)
+        return Response(ProjectSerializer(qs, many=True, context={"request": request}).data)
 
 
 class ProjectView(APIView):
@@ -71,7 +71,7 @@ class ProjectView(APIView):
     def get(self, request, key):
         access = get_project_access(request, key)
         project = _with_details(Project.objects.filter(pk=access.project.pk), request.user).get()
-        data = ProjectSerializer(project).data
+        data = ProjectSerializer(project, context={"request": request}).data
         data["access"] = access.as_dict()
         return Response(data)
 
@@ -113,7 +113,7 @@ class ProjectActionView(APIView):
         else:
             raise Http404
         project.save(update_fields=["archived_at", "updated_at"])
-        return Response(ProjectSerializer(_with_details(Project.objects.filter(pk=project.pk), request.user).get()).data)
+        return Response(ProjectSerializer(_with_details(Project.objects.filter(pk=project.pk), request.user).get(), context={"request": request}).data)
 
 
 def _team_qs(project):
@@ -126,8 +126,15 @@ class TeamsView(APIView):
     permission_classes = [HasOrganization]
 
     def get(self, request, key):
+        from apps.dataroom.room import EXTERNAL_ROLES
+
         access = get_project_access(request, key)
-        return Response(TeamSummarySerializer(_team_qs(access.project), many=True).data)
+        teams = _team_qs(access.project)
+        # Clients and vendors see only their own teams: another bidder's team (its name
+        # and its people) is confidential to them.
+        if request.membership.role in EXTERNAL_ROLES and not access.is_manager:
+            teams = teams.filter(members__user_id=request.user.id).distinct()
+        return Response(TeamSummarySerializer(teams, many=True).data)
 
     def post(self, request, key):
         access = get_project_access(request, key)

@@ -63,12 +63,17 @@ class ProjectSerializer(serializers.ModelSerializer):
         return url(project.cover_image_key)
 
     def get_people(self, project):
+        from .access import people_visible_to
+
+        request = self.context.get("request")
+        visible = people_visible_to(getattr(request, "membership", None), project) if request else None
         seen = {}
         for team in project.teams.all():
             if team.deleted_at:
                 continue
             for tm in team.members.all():
-                seen.setdefault(tm.user_id, tm.user)
+                if visible is None or tm.user_id in visible:
+                    seen.setdefault(tm.user_id, tm.user)
         return PersonSerializer(list(seen.values())[:12], many=True).data
 
     def get_last_visited_at(self, project):

@@ -64,7 +64,7 @@ type DialogState =
   | { kind: "delete"; items: RoomItem[] }
   | null;
 
-const ROW = "grid grid-cols-[1.5rem_minmax(0,1fr)_2rem] items-center gap-x-3 md:grid-cols-[1.5rem_3.5rem_minmax(0,1fr)_6rem_8rem_2rem] lg:grid-cols-[1.5rem_3.5rem_minmax(0,1fr)_13rem_6rem_8rem_2rem]";
+const ROW = "grid grid-cols-[1.5rem_minmax(0,1fr)_2rem] items-center gap-x-3 md:grid-cols-[1.5rem_3.5rem_minmax(0,1fr)_6rem_8rem_2rem] xl:grid-cols-[1.5rem_3.5rem_minmax(0,1fr)_13rem_6rem_8rem_2rem]";
 
 export function DataRoom({ project }: { project: Project }) {
   const key = project.slug;
@@ -317,7 +317,7 @@ export function DataRoom({ project }: { project: Project }) {
             </span>
             <span className="hidden md:block">Index</span>
             <span>Name</span>
-            <span className="hidden lg:block">Document type</span>
+            <span className="hidden xl:block">Document type</span>
             <span className="hidden text-right md:block">Size</span>
             <span className="hidden md:block">Updated</span>
             <span />
@@ -469,7 +469,7 @@ function ItemRow({
         {it.kind === "folder" && it.item_count !== null && <span className="text-muted-foreground shrink-0 text-xs">{it.item_count}</span>}
         {!!it.assignees?.length && <PersonStack people={it.assignees.map((a) => ({ name: a.name, id: a.id }))} max={3} className="ml-1 hidden sm:flex" />}
       </button>
-      <span className="text-muted-foreground hidden truncate text-sm lg:block">{it.document_type?.name ?? ""}</span>
+      <span className="text-muted-foreground hidden truncate text-sm xl:block">{it.document_type?.name ?? ""}</span>
       <span className="text-muted-foreground hidden text-right text-sm tabular-nums md:block">{it.kind === "file" ? formatBytes(it.size) : ""}</span>
       <span className="text-muted-foreground hidden truncate text-xs md:block">{full ? relativeDay(it.updated_at) : ""}</span>
       <span className="flex justify-end">

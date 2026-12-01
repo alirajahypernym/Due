@@ -608,7 +608,11 @@ class PeopleView(RoomView):
     def get(self, request, key):
         from apps.projects.models import TeamMember
 
+        from apps.projects.access import people_visible_to
+
+        visible = people_visible_to(request.membership, self.access.project)
         seen = {}
         for tm in TeamMember.objects.filter(team__project=self.access.project, team__deleted_at__isnull=True).select_related("user"):
-            seen[tm.user_id] = person(tm.user)
+            if visible is None or tm.user_id in visible:
+                seen[tm.user_id] = person(tm.user)
         return Response(sorted(seen.values(), key=lambda p: p["name"].lower()))
